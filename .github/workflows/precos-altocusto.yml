@@ -16,6 +16,10 @@ on:
         description: 'Só este medicamento (nome da lista, ex.: Cisteamina); vazio = todos'
         required: false
         default: ''
+      refazer:
+        description: 'Reler também as compras já lidas (sim/não)'
+        required: false
+        default: 'não'
 
 concurrency:
   group: ${{ github.workflow }}
@@ -40,9 +44,9 @@ jobs:
           SUPABASE_KEY: ${{ secrets.RADAR_BANCO_CHAVE }}
           MAX_COMPRAS: ${{ github.event.inputs.max_compras || '900' }}
           SO: ${{ github.event.inputs.so || '' }}
+          REFAZER: ${{ github.event.inputs.refazer || 'não' }}
         run: |
-          if [ -n "$SO" ]; then
-            python PRECOS_ALTOCUSTO.py --max-compras "$MAX_COMPRAS" --so "$SO"
-          else
-            python PRECOS_ALTOCUSTO.py --max-compras "$MAX_COMPRAS"
-          fi
+          ARGS=(--max-compras "$MAX_COMPRAS")
+          if [ -n "$SO" ]; then ARGS+=(--so "$SO"); fi
+          if [ "$REFAZER" = "sim" ]; then ARGS+=(--refazer); fi
+          python PRECOS_ALTOCUSTO.py "${ARGS[@]}"

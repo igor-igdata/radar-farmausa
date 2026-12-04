@@ -196,7 +196,9 @@ def main():
     grupos = {g: AC.termos_do_grupo(g) for g in AC.MEDICAMENTOS if not so or g == so}
     log.info(f"💰 Preços do alto custo desde {desde}: {len(grupos)} medicamento(s)")
 
-    feitas = {l["url_id"]: l for l in (rc.sb_ler(radar, TABELA_COMPRAS, "url_id,data_atualizacao", "url_id") or [])}
+    # --refazer relê também as compras já lidas (ex.: depois de mudar como o item é reconhecido)
+    refazer = "--refazer" in args
+    feitas = {} if refazer else {l["url_id"]: l for l in (rc.sb_ler(radar, TABELA_COMPRAS, "url_id,data_atualizacao", "url_id") or [])}
     compras = {}
     pendentes = list(grupos)
     # a busca do PNCP recusa conexão quando há consulta demais: o medicamento que falhar volta para a

@@ -370,7 +370,14 @@ def buscar_itens(cnpj, ano, seq):
 
 
 def descricao_item(item):
-    return item.get("descricao") or item.get("materialOuServicoNome") or ""
+    """Descrição do item no PNCP. A marca às vezes vem só na informação complementar
+    (SES-GO 1865/2026: "suplemento vitamínico... (A, D, E e K)" + "DEKAS PLUS COMPRIMIDOS"),
+    então ela entra junto quando traz algo que a descrição não tem."""
+    desc = (item.get("descricao") or item.get("materialOuServicoNome") or "").strip()
+    extra = (item.get("informacaoComplementar") or "").strip()
+    if extra and normalizar(extra) not in normalizar(desc):
+        desc = f"{desc} ({extra})" if desc else extra
+    return desc
 
 
 def valor_item(item):
