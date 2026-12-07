@@ -1029,6 +1029,11 @@ def main(radar):
 
     revisar(radar, editais_para_revisar(radar, [u for u in abertos if u in conhecidos]), com_itens, sem_detalhe)
 
+    # aba Acompanhamento do painel (07/12/2026): resultado no PNCP dos editais que o time acompanha
+    if radar.nome == "altocusto":
+        import acompanhamento
+        acompanhamento.conferir(radar)
+
     RESUMO_EXEC.update(analisadas=len(candidatos), encontradas=len(novos), novas=total_novas)
     log.info("=" * 60)
     log.info("📊 RESUMO:")
